@@ -184,36 +184,3 @@ jobs:
         with:
           name: android-arm64-${{ matrix.build_type }}
           path: build/ci-android-arm64-${{ matrix.build_type }}/
-
-  android-arm32:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        build_type: [debug, release]
-    
-    steps:
-      - uses: actions/checkout@v4
-      
-      - name: Setup Android NDK
-        uses: nttld/setup-ndk@v1
-        id: setup-ndk
-        with:
-          ndk-version: r28
-          
-      - name: Set NDK environment
-        run: echo "ANDROID_NDK_HOME=${{ steps.setup-ndk.outputs.ndk-path }}" >> $GITHUB_ENV
-        
-      - name: Configure
-        run: |
-          TOOLCHAIN_FILE="${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake"
-          cmake --preset ci-android-arm32-${{ matrix.build_type }} \
-                -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN_FILE"
-        
-      - name: Build
-        run: cmake --build --preset ci-android-arm32-${{ matrix.build_type }}
-        
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-arm32-${{ matrix.build_type }}
-          path: build/ci-android-arm32-${{ matrix.build_type }}/
